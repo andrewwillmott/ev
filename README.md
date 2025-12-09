@@ -3,68 +3,62 @@ ev
 
 Simple command-line expression parser.
 
-To build and run:
+To build:
 
-    c++ CLExpr.cpp EV.cpp -o ev && ./ev
+    make
 
-Or add those files to your favourite IDE.
+Or, add `Expr.cpp`, `Expr.hpp`, `EV.cpp` to your favourite IDE.
 
-
-Usage:
+To run:
 
     ev [options] <expression>
-      Evaluate the given expression.
+      Evaluates the given expression.
 
-Options:
+    Options:
+        -i     Show result as a 32-bit integer
+        -u     Show result as an unsigned 32-bit integer
+        -x     Show result as hex
+        -p <n> Set output precision
 
-    -i     Show result as a 32-bit integer
-    -u     Show result as an unsigned 32-bit integer
-    -x     Show result as hex
-    -p <n> Set output precision
+    Examples:
+        ev "1 + 2 + 3 * 4 / sin(5.678)"  # quotes to avoid shell interpretation of * ()
+        ev -x 3735928559
+        ev -p 3 1/3
 
-Examples:
+    Operators:
+        + - * / % ^
 
-    ev "1 + 2 + 3 * 4 / sin(5.678)"
-    ev -x "3735928559"
-    ev -p 3 "1/3"
+    Constants:
+        pi
+        e
 
-Operators:
+    Functions:
+        sqrt(x)
+        sqr(x)
+        exp(x)
+        pow(y, x)
+        log(x)
+        erf(x)
 
-    + -   * / %   ^
+        abs(x)
+        floor(x)
+        ceil(x)
+        round(x)
 
-Constants:
+        sin(radians)
+        cos(radians)
+        tan(radians)
 
-    pi
-    e
+        asin(x)
+        acos(x)
+        atan(x)
+        atan2(y, x)
 
-Functions:
+        sind(degrees)
+        cosd(degrees)
+        tand(degrees)
 
-    sqrt(x)
-    sqr(x)
-    exp(x)
-    pow(y, x)
-    log(x)
-    erf(x)
-
-    abs(x)
-    floor(x)
-    ceil(x)
-    round(x)
-
-    sin(radians)
-    cos(radians)
-    tan(radians)
-
-    asin(x)
-    acos(x)
-    atan(x)
-    atan2(y, x)
-
-    sind(degrees)
-    cosd(degrees)
-    tand(degrees)
-
-    dasin(x)
-    dacos(x)
-    datan(x)
-    datan2(y, x)
+        dasin(x)
+        dacos(x)
+        datan(x)
+        datan2(y, x)

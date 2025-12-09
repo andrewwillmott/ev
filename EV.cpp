@@ -1,31 +1,43 @@
 //
-//  File:       EV.cpp
+// EV.cpp
 //
-//  Function:   Command-line access to expression evaluator
+// Command-line access to expression evaluator
 //
-//  Author(s):  Andrew Willmott
+// Andrew Willmott
 //
 
-
-#include "CLExpr.h"
+#include "Expr.hpp"
 
 #include <ctype.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <stdarg.h>
+#include <string.h>
 
-using namespace nCL;
+using namespace HL;
 
-int main(int argc, char const** argv)
+namespace
+{
+    char* join(const char* s1, const char* s2)
+    {
+        size_t ls1 = strlen(s1);
+        size_t ls2 = strlen(s2);
+        char* result = (char*) malloc(ls1 + ls2 + 2);
+        strcpy(result, s1);
+        result[ls1] = ' ';
+        strcpy(result + ls1 + 1, s2);
+        return result;
+    }
+}
+
+int main(int argc, const char* argv[])
 {
     const char* command = argv[0];
     argc--;
     argv++;
 
-    bool show_hex = false;
-    bool show_int = false;
-    bool show_uint = false;
+    bool showHex = false;
+    bool showInt = false;
+    bool showUInt = false;
     int precision = 17;
 
     while (argc > 0 && argv[0][0] == '-' && isalpha(argv[0][1]))
@@ -38,13 +50,13 @@ int main(int argc, char const** argv)
         switch (option[0])
         {
         case 'x':
-            show_hex = true;
+            showHex = true;
             break;
         case 'i':
-            show_int = true;
+            showInt = true;
             break;
         case 'u':
-            show_uint = true;
+            showUInt = true;
             break;
         case 'p':
             if (argc > 0)
@@ -60,24 +72,26 @@ int main(int argc, char const** argv)
         }
     }
 
-    if (argc != 1)
+    if (argc < 1)
     {
-        printf("%s [options] <expression>\n"
-            "  Evaluate the given expression.\n"
+        printf
+        (
+            "%s [options] <expression>\n"
+            "  Evaluates the given expression.\n"
             "\n"
             "Options:\n"
-            "  -i     Show result as a 32-bit integer\n"
-            "  -u     Show result as an unsigned 32-bit integer\n"
-            "  -x     Show result as hex\n"
-            "  -p <n> Set output precision\n"
+            "    -i     Show result as a 32-bit integer\n"
+            "    -u     Show result as an unsigned 32-bit integer\n"
+            "    -x     Show result as hex\n"
+            "    -p <n> Set output precision\n"
             "\n"
             "Examples:\n"
-            "    ev \"1 + 2 + 3 * 4 / sin(5.678)\"\n"
-            "    ev -x \"3735928559\"\n"
-            "    ev -p 3 \"1/3\"\n"
+            "    ev \"1 + 2 + 3 * 4 / sin(5.678)\"  # quotes to avoid shell interpretation of * ()\n"
+            "    ev -x 3735928559\n"
+            "    ev -p 3 1/3\n"
             "\n"
             "Operators:\n"
-            "    + -   * / %%   ^\n"
+            "    + - * / %% ^\n"
             "\n"
             "Constants:\n"
             "    pi\n"
@@ -113,38 +127,47 @@ int main(int argc, char const** argv)
             "    dacos(x)\n"
             "    datan(x)\n"
             "    datan2(y, x)\n"
-            "\n"
-            , command);
+            "\n",
+            command
+        );
 
         return -1;
     }
 
-    cEvalError error;
+    EvalError error;
+    const char* expr = argv[0];
 
-    if (show_hex)
+    while (argc > 1)
     {
-        double x = EvalExpressionDouble(argv[0], &error);
-
-        if (!error)
-            printf("0x%08X\n", (unsigned int)(x));
+        expr = join(expr, argv[1]);
+        argv++;
+        argc--;
     }
-    else if (show_int)
+
+    if (showInt)
     {
-        int32_t x = EvalExpressionInt32(argv[0], &error);
+        int32_t x = EvalExpressionInt32(expr, &error);
 
         if (!error)
             printf("%d\n", x);
     }
-    else if (show_uint)
+    else if (showUInt)
     {
-        uint32_t x = EvalExpressionUInt32(argv[0], &error);
+        uint32_t x = EvalExpressionUInt32(expr, &error);
 
         if (!error)
             printf("%u\n", x);
     }
+    if (showHex)
+    {
+        uint32_t x = EvalExpressionUInt32(expr, &error);
+
+        if (!error)
+            printf("0x%08X\n", x);
+    }
     else
     {
-        double x = EvalExpressionDouble(argv[0], &error);
+        double x = EvalExpressionDouble(expr, &error);
 
         if (!error)
             printf("%0.*g\n", precision, x);
