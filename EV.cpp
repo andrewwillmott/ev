@@ -6,6 +6,8 @@
 // Andrew Willmott
 //
 
+#define _CRT_SECURE_NO_WARNINGS
+
 #include "Expr.hpp"
 
 #include <ctype.h>
